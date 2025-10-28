@@ -4,7 +4,7 @@ pipeline {
     IMAGE_NAME = "miapp-nginx"
     IMAGE_TAG  = "build-${BUILD_NUMBER}"
     CONTAINER_NAME = "web1"
-    HOST_PORT = "9090"
+    HOST_PORT = "8080"
   }
   stages {
     stage('Checkout') {
@@ -17,15 +17,21 @@ pipeline {
     }
     stage('Build Docker image') {
       steps {
-        sh 'docker build -t ${IMAGE_NAME}:${IMAGE_TAG} .'
+        sh '''
+          set -eux
+          docker build -t ${IMAGE_NAME}:${IMAGE_TAG} .
+        '''
       }
     }
     stage('Run container') {
       steps {
-        sh 'docker rm -f ${CONTAINER_NAME} || true'
-        sh 'docker run -d --name ${CONTAINER_NAME} -p ${HOST_PORT}:80 --restart unless-stopped ${IMAGE_NAME}:${IMAGE_TAG}'
-        sh 'sleep 3'
-        sh 'curl -f http://localhost:${HOST_PORT}/ || (docker logs ${CONTAINER_NAME} && exit 1)'
+        sh '''
+          set -eux
+          docker rm -f ${CONTAINER_NAME} || true
+          docker run -d --name ${CONTAINER_NAME} -p ${HOST_PORT}:80 --restart unless-stopped ${IMAGE_NAME}:${IMAGE_TAG}
+          sleep 3
+          curl -f http://localhost:${HOST_PORT}/ || (docker logs ${CONTAINER_NAME} && exit 1)
+        '''
       }
     }
   }
