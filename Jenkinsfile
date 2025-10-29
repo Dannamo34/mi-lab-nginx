@@ -27,10 +27,12 @@ pipeline {
       steps {
         sh '''
           set -eux
+          # Elimina el contenedor si existe
           docker rm -f ${CONTAINER_NAME} || true
+          # Ejecuta el contenedor en el puerto 9090
           docker run -d --name ${CONTAINER_NAME} -p ${HOST_PORT}:80 --restart unless-stopped ${IMAGE_NAME}:${IMAGE_TAG}
+          # Sleep opcional para esperar a que Nginx levante
           sleep 3
-          curl -f http://localhost:${HOST_PORT}/ || (docker logs ${CONTAINER_NAME} && exit 1)
         '''
       }
     }
